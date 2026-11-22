@@ -21,6 +21,7 @@ export async function POST(req: Request) {
 
     if (ticketsError) throw ticketsError;
 
+    const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
     let totalAmount = 0;
     
     for (const ticket of (tickets || [])) {
@@ -36,7 +37,19 @@ export async function POST(req: Request) {
         }
 
         const fee = ticket.presale_fee_fixed + (ticket.price * (ticket.presale_fee_percent / 100));
-        totalAmount += (ticket.price + fee) * qty;
+        const unitAmount = ticket.price + fee;
+        totalAmount += unitAmount * qty;
+
+        line_items.push({
+          price_data: {
+            currency: 'eur',
+            product_data: {
+              name: `HEAT Ticket - ${ticket.category}`,
+            },
+            unit_amount: Math.round(unitAmount * 100),
+          },
+          quantity: qty,
+        });
       }
     }
 
@@ -44,23 +57,28 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid amount' }, { status: 400 });
     }
 
-    // 2. Create a Stripe PaymentIntent
-    // We multiply by 100 because Stripe expects amount in cents
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount: Math.round(totalAmount * 100),
-      currency: 'eur',
-      // In a real app, you might want to create the order in Supabase first with status 'pending'
-      // and attach the order ID to the payment intent metadata.
-      metadata: {
-        eventId,
-        buyerName,
-        buyerEmail,
-        items: JSON.stringify(items)
-      },
+    const requestUrl = new URL(req.url);
+    const origin = `${requestUrl.protocol}//${requestUrl.host}`;
+
+    // 2. Create a Stripe Checkout Session
+    const session = await stripe.checkout.sessions.create({
+      line_items,
+      mode: 'payment',
+      success_url: `${origin}/tickets/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/events/${eventId}/tickets/checkout`,
+      customer_email: buyerEmail,
+      payment_intent_data: {
+        metadata: {
+          eventId,
+          buyerName,
+          buyerEmail,
+          items: JSON.stringify(items)
+        }
+      }
     });
 
     return NextResponse.json({ 
-      clientSecret: paymentIntent.client_secret,
+      url: session.url,
       totalAmount 
     });
 

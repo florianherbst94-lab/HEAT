@@ -149,13 +149,13 @@ export default function AdminGuard({ children }: AdminGuardProps) {
           </span>
           <Link
             href="/admin"
-            className="text-heat-chrome hover:text-white transition-colors font-semibold uppercase tracking-wider hidden sm:inline"
+            className="text-heat-chrome hover:text-white transition-colors font-semibold uppercase tracking-wider"
           >
             Dashboard
           </Link>
           <Link
             href="/admin/check-in"
-            className="text-heat-chrome hover:text-white transition-colors font-semibold uppercase tracking-wider hidden sm:inline"
+            className="text-heat-chrome hover:text-white transition-colors font-semibold uppercase tracking-wider"
           >
             Door Check-In
           </Link>

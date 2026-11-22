@@ -60,14 +60,20 @@ export const TicketEmail = ({
         <Body className="bg-heatBlack text-white font-sans m-0 p-4">
           <Container className="bg-heatAnthracite border border-heatChromeDark p-6 mx-auto max-w-[600px] mt-8 mb-8 rounded-sm">
             <Section className="text-center mb-8 border-b border-heatChromeDark pb-6 pt-4">
-              <Img src={`${baseUrl}/media/logo.png`} alt="HEAT" width="120" className="mx-auto" style={{ filter: 'invert(1)' }} />
+              <Img 
+                src="https://heatdresden.de/media/logo.png" 
+                width="150" 
+                height="auto" 
+                alt="HEAT Logo" 
+                className="mx-auto" 
+              />
             </Section>
 
             <Heading className="text-2xl font-bold font-display text-white mb-4 uppercase tracking-widest text-center">
-              See you there, {buyerName}!
+              Wir sehen uns bei der HEAT, {buyerName}!
             </Heading>
             <Text className="text-heatChrome text-base leading-relaxed text-center mb-8">
-              Hier sind deine Tickets für das kommende Heat Event. Bitte halte den QR Code am Eingang bereit.
+              Hier sind deine Tickets für das kommende Heat Event als PDF angehängt. Bitte halte den QR Code auf dem Ticket am Eingang bereit.
             </Text>
 
             <Section className="bg-heatBlack border border-heatChromeDark p-4 mb-8 text-center rounded-sm">
@@ -82,22 +88,11 @@ export const TicketEmail = ({
               </Text>
             </Section>
 
-            {tickets.map((ticket, index) => (
-              <Section key={index} className="bg-heatBlack border border-heatRed/50 p-6 mb-6 rounded-sm text-center relative overflow-hidden">
-                <Text className="text-xs text-heatChrome uppercase tracking-wider mb-1">Ticket {index + 1}</Text>
-                <Text className="text-lg font-bold text-white uppercase tracking-widest mb-6">{ticket.category}</Text>
-                
-                <div className="bg-white p-4 inline-block rounded-sm mb-4">
-                  <Img src={`${baseUrl}/api/qrcode?data=${ticket.ticketId}`} width="150" height="150" alt={`QR Code for ticket ${ticket.ticketId}`} className="mx-auto" />
-                </div>
-                
-                <Text className="text-heatChromeDark text-[10px] uppercase tracking-widest">
-                  ID: {ticket.ticketId}
-                </Text>
-              </Section>
-            ))}
 
             <Section className="text-center mt-12 border-t border-heatChromeDark pt-8">
+              <Text className="text-heatChrome text-base font-display italic mb-6">
+                "We are back in my house"
+              </Text>
               <Text className="text-heatChrome text-sm mb-4">
                 Dress up. Show up. Feel the Heat.
               </Text>

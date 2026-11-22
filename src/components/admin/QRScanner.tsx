@@ -6,11 +6,11 @@ import { Html5QrcodeScanner } from 'html5-qrcode';
 interface QRScannerProps {
   onScanSuccess: (decodedText: string) => void;
   onScanError?: (error: unknown) => void;
+  paused: boolean;
 }
 
-export default function QRScanner({ onScanSuccess, onScanError }: QRScannerProps) {
+export default function QRScanner({ onScanSuccess, onScanError, paused }: QRScannerProps) {
   const scannerRef = useRef<Html5QrcodeScanner | null>(null);
-  const [isScanning, setIsScanning] = useState(true);
 
   useEffect(() => {
     // Initialize scanner only on the client side
@@ -22,21 +22,19 @@ export default function QRScanner({ onScanSuccess, onScanError }: QRScannerProps
           qrbox: { width: 250, height: 250 },
           aspectRatio: 1.0,
           showTorchButtonIfSupported: true,
+          videoConstraints: {
+            facingMode: "environment"
+          }
         },
         /* verbose= */ false
       );
 
       scannerRef.current.render(
         (decodedText) => {
-          if (isScanning) {
-            setIsScanning(false);
-            // Pause scanning visually and stop callbacks
-            scannerRef.current?.pause(true);
-            onScanSuccess(decodedText);
-          }
+          onScanSuccess(decodedText);
         },
         (error) => {
-          if (onScanError && isScanning) {
+          if (onScanError) {
             onScanError(error);
           }
         }
@@ -49,14 +47,21 @@ export default function QRScanner({ onScanSuccess, onScanError }: QRScannerProps
         scannerRef.current = null;
       }
     };
-  }, [onScanSuccess, onScanError, isScanning]);
+  }, [onScanSuccess, onScanError]);
 
-  // Method to resume scanning (can be exposed via ref if needed, or controlled via props)
   useEffect(() => {
-    if (isScanning && scannerRef.current && scannerRef.current.getState() === 3 /* PAUSED */) {
-      scannerRef.current.resume();
+    if (!scannerRef.current) return;
+    try {
+      const state = scannerRef.current.getState();
+      if (paused && state === 2 /* SCANNING */) {
+        scannerRef.current.pause(true);
+      } else if (!paused && state === 3 /* PAUSED */) {
+        scannerRef.current.resume();
+      }
+    } catch (e) {
+      console.error('Scanner pause/resume error:', e);
     }
-  }, [isScanning]);
+  }, [paused]);
 
   return (
     <div className="w-full max-w-md mx-auto overflow-hidden rounded-sm border border-heat-chrome-dark">

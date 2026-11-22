@@ -1,33 +1,80 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import QRScanner from '@/components/admin/QRScanner';
 import { CheckCircle2, XCircle, RefreshCw } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdminGuard from '@/components/admin/AdminGuard';
+import { supabase } from '@/lib/supabase';
+
+interface EventData {
+  id: string;
+  title: string;
+  date: string | null;
+}
 
 export default function CheckInPage() {
-  const [scanResult, setScanResult] = useState<'idle' | 'valid' | 'invalid'>('idle');
+  const [events, setEvents] = useState<EventData[]>([]);
+  const [selectedEventId, setSelectedEventId] = useState<string>('');
+  
+  const [stats, setStats] = useState({ totalSold: 0, scannedCount: 0 });
+
+  const [scanResult, setScanResult] = useState<'idle' | 'loading' | 'valid' | 'invalid'>('idle');
   const [scannedData, setScannedData] = useState<string>('');
+  const [scannedCategory, setScannedCategory] = useState<string>('');
+
+  useEffect(() => {
+    const fetchEvents = async () => {
+      const { data } = await supabase
+        .from('events')
+        .select('id, title, date')
+        .order('date', { ascending: false });
+      
+      setEvents(data || []);
+      if (data && data.length > 0) {
+        setSelectedEventId(data[0].id);
+      }
+    };
+    fetchEvents();
+  }, []);
+
+  useEffect(() => {
+    if (!selectedEventId) return;
+    fetchStats();
+  }, [selectedEventId]);
+
+  const fetchStats = async () => {
+    try {
+      const res = await fetch(`/api/admin/check-in?eventId=${selectedEventId}`);
+      if (res.ok) {
+        const data = await res.json();
+        setStats({ totalSold: data.totalSold || 0, scannedCount: data.scannedCount || 0 });
+      }
+    } catch (e) {
+      console.error('Error fetching stats', e);
+    }
+  };
 
   const handleScanSuccess = async (decodedText: string) => {
-    // Only handle if we are currently idle to prevent double scans
-    if (scanResult !== 'idle') return;
+    if (scanResult !== 'idle' || !selectedEventId) return;
     
-    setScannedData(decodedText);
+    setScanResult('loading');
+    setScannedData('');
     
     try {
       const res = await fetch('/api/admin/check-in', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ qrCode: decodedText })
+        body: JSON.stringify({ qrCode: decodedText, eventId: selectedEventId })
       });
       
       const data = await res.json();
       
       if (res.ok && data.valid) {
         setScanResult('valid');
-        setScannedData(`${data.buyerName} - ${data.category}`);
+        setScannedData(`${data.buyerName}`);
+        setScannedCategory(data.category);
+        fetchStats(); // Update stats
       } else {
         setScanResult('invalid');
         setScannedData(data.message || 'Invalid Ticket');
@@ -40,14 +87,13 @@ export default function CheckInPage() {
   };
 
   const handleScanError = (error: unknown) => {
-    // Ignore frequent scan errors (like "no QR code found in frame")
-    // console.log(error);
+    // ignore
   };
 
   const resetScanner = () => {
     setScanResult('idle');
     setScannedData('');
-    // Forcing a remount of the QRScanner to reset its internal state cleanly
+    setScannedCategory('');
   };
 
   return (
@@ -55,7 +101,7 @@ export default function CheckInPage() {
       <main className="min-h-screen bg-heat-black pb-24 pt-20">
         <div className="container mx-auto px-4 max-w-lg">
           
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center justify-between mb-6">
             <div>
               <h1 className="font-display text-2xl font-bold tracking-widest text-white uppercase">
                 Door Check-in
@@ -70,14 +116,91 @@ export default function CheckInPage() {
             </Link>
           </div>
 
-          {scanResult === 'idle' && (
+          <div className="mb-6">
+            <select 
+              value={selectedEventId} 
+              onChange={(e) => setSelectedEventId(e.target.value)}
+              className="w-full bg-heat-anthracite border border-heat-chrome-dark p-3 text-white outline-none rounded-sm font-bold tracking-wider uppercase text-sm"
+            >
+              <option value="" disabled>Select Event to Scan</option>
+              {events.map(e => (
+                <option key={e.id} value={e.id}>
+                  {e.title} {e.date ? `(${new Date(e.date).toLocaleDateString()})` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {selectedEventId && (
+            <div className="grid grid-cols-2 gap-4 mb-6">
+              <div className="bg-heat-anthracite border border-heat-chrome-dark p-4 rounded-sm text-center">
+                <p className="text-heat-chrome text-xs uppercase tracking-wider mb-1">Checked In</p>
+                <p className="text-white text-3xl font-bold font-display">{stats.scannedCount}</p>
+              </div>
+              <div className="bg-heat-anthracite border border-heat-chrome-dark p-4 rounded-sm text-center">
+                <p className="text-heat-chrome text-xs uppercase tracking-wider mb-1">Total Sold</p>
+                <p className="text-white text-3xl font-bold font-display">{stats.totalSold}</p>
+              </div>
+            </div>
+          )}
+
+          {selectedEventId && (
             <div className="space-y-6">
-              <div className="bg-heat-anthracite p-4 border border-heat-chrome-dark text-center rounded-sm">
-                <p className="text-heat-chrome-light text-sm mb-2">Align the QR code within the frame</p>
-                <QRScanner 
-                  onScanSuccess={handleScanSuccess} 
-                  onScanError={handleScanError} 
-                />
+              <div className="relative bg-heat-anthracite p-4 border border-heat-chrome-dark rounded-sm">
+                
+                <div className={`transition-opacity duration-300 ${scanResult !== 'idle' ? 'opacity-20 pointer-events-none' : 'opacity-100'}`}>
+                  <p className="text-heat-chrome-light text-center text-sm mb-2">Align the QR code within the frame</p>
+                  <QRScanner 
+                    onScanSuccess={handleScanSuccess} 
+                    onScanError={handleScanError} 
+                    paused={scanResult !== 'idle'}
+                  />
+                </div>
+
+                {scanResult === 'loading' && (
+                   <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 bg-heat-black/80 rounded-sm backdrop-blur-sm">
+                      <div className="w-12 h-12 border-4 border-heat-chrome border-t-white rounded-full animate-spin"></div>
+                      <p className="mt-4 text-white uppercase tracking-widest text-sm font-bold">Verifying...</p>
+                   </div>
+                )}
+
+                {scanResult === 'valid' && (
+                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 bg-green-950/90 rounded-sm backdrop-blur-sm text-center animate-in fade-in zoom-in duration-300">
+                    <CheckCircle2 className="w-20 h-20 text-green-500 mb-4" />
+                    <h2 className="font-display text-2xl font-bold text-green-500 uppercase tracking-widest mb-1">
+                      Valid Entry
+                    </h2>
+                    <p className="text-white text-lg font-bold mb-1">{scannedData}</p>
+                    <p className="text-green-500/80 text-sm mb-6">{scannedCategory}</p>
+                    
+                    <button 
+                      onClick={resetScanner}
+                      className="w-full max-w-xs py-3 bg-green-500 text-black font-bold uppercase tracking-wider text-sm hover:bg-green-400 transition-colors flex items-center justify-center gap-2 rounded-sm"
+                    >
+                      <RefreshCw className="w-4 h-4" />
+                      Next Scan
+                    </button>
+                  </div>
+                )}
+
+                {scanResult === 'invalid' && (
+                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 bg-red-950/90 rounded-sm backdrop-blur-sm text-center animate-in fade-in zoom-in duration-300">
+                    <XCircle className="w-20 h-20 text-red-500 mb-4" />
+                    <h2 className="font-display text-2xl font-bold text-red-500 uppercase tracking-widest mb-1">
+                      Invalid Ticket
+                    </h2>
+                    <p className="text-white text-sm mb-1">{scannedData}</p>
+                    <p className="text-red-500/80 text-xs mb-6">Code not found, already scanned, or wrong event.</p>
+                    
+                    <button 
+                      onClick={resetScanner}
+                      className="w-full max-w-xs py-3 border border-red-500 text-red-500 font-bold uppercase tracking-wider text-sm hover:bg-red-500/20 transition-colors flex items-center justify-center gap-2 rounded-sm"
+                    >
+                      <RefreshCw className="w-4 h-4" />
+                      Try Again
+                    </button>
+                  </div>
+                )}
               </div>
               
               <div className="p-4 bg-heat-anthracite/30 border border-heat-chrome-dark rounded-sm">
@@ -101,54 +224,12 @@ export default function CheckInPage() {
                         handleScanSuccess(input.value);
                       }
                     }}
-                    className="bg-heat-chrome text-heat-black font-bold uppercase tracking-wider text-xs px-4"
+                    className="bg-heat-chrome text-heat-black font-bold uppercase tracking-wider text-xs px-4 rounded-sm"
                   >
                     Check
                   </button>
                 </div>
               </div>
-            </div>
-          )}
-
-          {scanResult === 'valid' && (
-            <div className="bg-green-500/10 border border-green-500 rounded-sm p-8 text-center animate-in fade-in zoom-in duration-300">
-              <div className="flex justify-center mb-6">
-                <CheckCircle2 className="w-24 h-24 text-green-500" />
-              </div>
-              <h2 className="font-display text-3xl font-bold text-green-500 uppercase tracking-widest mb-2">
-                Valid Entry
-              </h2>
-              <p className="text-white text-lg mb-1">{scannedData}</p>
-              <p className="text-green-500/70 text-sm mb-8">Standard Ticket • 1 Person</p>
-              
-              <button 
-                onClick={resetScanner}
-                className="w-full py-4 bg-green-500 text-black font-bold uppercase tracking-wider text-sm hover:bg-green-400 transition-colors flex items-center justify-center gap-2"
-              >
-                <RefreshCw className="w-4 h-4" />
-                Next Scan
-              </button>
-            </div>
-          )}
-
-          {scanResult === 'invalid' && (
-            <div className="bg-red-500/10 border border-red-500 rounded-sm p-8 text-center animate-in fade-in zoom-in duration-300">
-              <div className="flex justify-center mb-6">
-                <XCircle className="w-24 h-24 text-red-500" />
-              </div>
-              <h2 className="font-display text-3xl font-bold text-red-500 uppercase tracking-widest mb-2">
-                Invalid Ticket
-              </h2>
-              <p className="text-white text-sm mb-1">{scannedData}</p>
-              <p className="text-red-500/70 text-xs mb-8">Code not found or already scanned.</p>
-              
-              <button 
-                onClick={resetScanner}
-                className="w-full py-4 border border-red-500 text-red-500 font-bold uppercase tracking-wider text-sm hover:bg-red-500/20 transition-colors flex items-center justify-center gap-2"
-              >
-                <RefreshCw className="w-4 h-4" />
-                Try Again
-              </button>
             </div>
           )}
 

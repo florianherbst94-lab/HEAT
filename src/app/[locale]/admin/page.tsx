@@ -26,10 +26,10 @@ export default function AdminPage() {
               </h1>
             </div>
             
-            <div className="flex flex-wrap bg-heat-anthracite/50 p-1 border border-heat-chrome-dark rounded-sm">
+            <div className="flex bg-heat-anthracite/50 p-1 border border-heat-chrome-dark rounded-sm overflow-x-auto snap-x snap-mandatory gap-1 scrollbar-hide">
               <button
                 onClick={() => setActiveTab('community')}
-                className={`px-6 py-2.5 text-sm font-bold uppercase tracking-wider transition-colors rounded-sm ${
+                className={`px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold uppercase tracking-wider transition-colors rounded-sm whitespace-nowrap snap-start shrink-0 ${
                   activeTab === 'community'
                     ? 'bg-heat-red text-white shadow-[0_0_15px_rgba(255,42,42,0.4)]'
                     : 'text-heat-chrome hover:text-white'
@@ -39,7 +39,7 @@ export default function AdminPage() {
               </button>
               <button
                 onClick={() => setActiveTab('events')}
-                className={`px-6 py-2.5 text-sm font-bold uppercase tracking-wider transition-colors rounded-sm ${
+                className={`px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold uppercase tracking-wider transition-colors rounded-sm whitespace-nowrap snap-start shrink-0 ${
                   activeTab === 'events'
                     ? 'bg-heat-chrome text-heat-black'
                     : 'text-heat-chrome hover:text-white'
@@ -49,7 +49,7 @@ export default function AdminPage() {
               </button>
               <button
                 onClick={() => setActiveTab('guestlist')}
-                className={`px-6 py-2.5 text-sm font-bold uppercase tracking-wider transition-colors rounded-sm ${
+                className={`px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold uppercase tracking-wider transition-colors rounded-sm whitespace-nowrap snap-start shrink-0 ${
                   activeTab === 'guestlist'
                     ? 'bg-heat-chrome text-heat-black'
                     : 'text-heat-chrome hover:text-white'
@@ -60,7 +60,7 @@ export default function AdminPage() {
 
               <button
                 onClick={() => setActiveTab('early_access')}
-                className={`px-6 py-2.5 text-sm font-bold uppercase tracking-wider transition-colors rounded-sm ${
+                className={`px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold uppercase tracking-wider transition-colors rounded-sm whitespace-nowrap snap-start shrink-0 ${
                   activeTab === 'early_access'
                     ? 'bg-heat-chrome text-heat-black'
                     : 'text-heat-chrome hover:text-white'
@@ -70,7 +70,7 @@ export default function AdminPage() {
               </button>
               <button
                 onClick={() => setActiveTab('gallery')}
-                className={`px-6 py-2.5 text-sm font-bold uppercase tracking-wider transition-colors rounded-sm ${
+                className={`px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold uppercase tracking-wider transition-colors rounded-sm whitespace-nowrap snap-start shrink-0 ${
                   activeTab === 'gallery'
                     ? 'bg-heat-chrome text-heat-black'
                     : 'text-heat-chrome hover:text-white'
@@ -80,7 +80,7 @@ export default function AdminPage() {
               </button>
               <button
                 onClick={() => setActiveTab('tickets')}
-                className={`px-6 py-2.5 text-sm font-bold uppercase tracking-wider transition-colors rounded-sm ${
+                className={`px-4 md:px-6 py-2.5 text-xs md:text-sm font-bold uppercase tracking-wider transition-colors rounded-sm whitespace-nowrap snap-start shrink-0 ${
                   activeTab === 'tickets'
                     ? 'bg-heat-chrome text-heat-black'
                     : 'text-heat-chrome hover:text-white'

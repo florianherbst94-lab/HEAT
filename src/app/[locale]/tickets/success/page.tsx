@@ -32,19 +32,44 @@ interface TicketData {
 export default function TicketSuccessPage() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get('order_id');
+  const sessionId = searchParams.get('session_id');
 
   const [tickets, setTickets] = useState<TicketData[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!orderId) {
-      setLoading(false);
-      return;
-    }
+    const initOrder = async () => {
+      let activeOrderId = orderId;
 
-    const fetchTickets = async () => {
+      if (!activeOrderId && sessionId) {
+        try {
+          const confirmRes = await fetch('/api/checkout/confirm', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sessionId }),
+          });
+          const confirmData = await confirmRes.json();
+          if (confirmRes.ok && confirmData.order_id) {
+            activeOrderId = confirmData.order_id;
+            sessionStorage.removeItem('heat_cart');
+          } else {
+            throw new Error(confirmData.error || 'Failed to confirm order');
+          }
+        } catch (error) {
+          console.error('Error confirming session:', error);
+          toast.error('Failed to confirm your order.');
+          setLoading(false);
+          return;
+        }
+      }
+
+      if (!activeOrderId) {
+        setLoading(false);
+        return;
+      }
+
       try {
-        const res = await fetch(`/api/tickets/order?order_id=${orderId}`);
+        const res = await fetch(`/api/tickets/order?order_id=${activeOrderId}`);
         const result = await res.json();
         
         if (!res.ok) throw new Error(result.error || 'Failed to fetch tickets');
@@ -58,8 +83,8 @@ export default function TicketSuccessPage() {
       }
     };
 
-    fetchTickets();
-  }, [orderId]);
+    initOrder();
+  }, [orderId, sessionId]);
 
   if (loading) {
     return <main className="min-h-screen bg-heat-black pt-32 pb-24 flex justify-center"><div className="text-heat-chrome">Loading your tickets...</div></main>;
@@ -69,8 +94,13 @@ export default function TicketSuccessPage() {
     return (
       <main className="min-h-screen bg-heat-black pt-32 pb-24">
          <div className="container mx-auto px-6 max-w-2xl text-center">
-            <h1 className="font-display text-4xl font-bold text-white mb-4 uppercase tracking-widest">No Tickets Found</h1>
-            <p className="text-heat-chrome mb-8">We could not find the tickets you are looking for.</p>
+            <div className="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-6 border border-green-500">
+              <svg className="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h1 className="font-display text-4xl font-bold text-white mb-4 uppercase tracking-widest">Dein Kauf war erfolgreich</h1>
+            <p className="text-heat-chrome mb-8">Bitte checke deine E-Mails, ggf. deinen Spam Ordner. Du erhältst das Ticket per E-Mail.</p>
             <Link href="/" className="inline-block text-heat-chrome hover:text-white uppercase tracking-wider text-sm font-semibold border-b border-heat-chrome hover:border-white transition-all pb-1">
               Return to Home
             </Link>

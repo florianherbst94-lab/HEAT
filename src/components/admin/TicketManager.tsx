@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Plus, Edit2, Ticket, TrendingUp, CreditCard, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import TicketFormModal from './TicketFormModal';
+import TicketOrdersList from './TicketOrdersList';
 
 interface TicketData {
   id: string;
@@ -31,6 +32,7 @@ export default function TicketManager() {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTicket, setEditingTicket] = useState<TicketData | null>(null);
+  const [expandedTicketId, setExpandedTicketId] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -235,7 +237,8 @@ export default function TicketManager() {
                 {tickets.map((ticket) => {
                   const fee = ticket.presale_fee_fixed + (ticket.price * (ticket.presale_fee_percent / 100));
                   return (
-                    <tr key={ticket.id} className="border-b border-heat-chrome-dark/50 hover:bg-heat-black/30 transition-colors">
+                    <React.Fragment key={ticket.id}>
+                    <tr className="border-b border-heat-chrome-dark/50 hover:bg-heat-black/30 transition-colors">
                       <td className="px-6 py-4">
                         <div className="font-bold">{ticket.category}</div>
                         <div className="text-heat-chrome text-xs truncate max-w-[200px]">{ticket.description}</div>
@@ -260,6 +263,13 @@ export default function TicketManager() {
                       </td>
                       <td className="px-6 py-4 text-right">
                         <button
+                          onClick={() => setExpandedTicketId(expandedTicketId === ticket.id ? null : ticket.id)}
+                          className="p-2 text-heat-chrome hover:text-white transition-colors"
+                          title="View Orders"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                        </button>
+                        <button
                           onClick={() => handleEdit(ticket)}
                           className="p-2 text-heat-chrome hover:text-white transition-colors"
                           title="Edit Ticket"
@@ -275,6 +285,14 @@ export default function TicketManager() {
                         </button>
                       </td>
                     </tr>
+                    {expandedTicketId === ticket.id && (
+                      <tr key={`${ticket.id}-orders`} className="bg-heat-black/50 border-b border-heat-chrome-dark/50">
+                        <td colSpan={6} className="px-6 py-4">
+                          <TicketOrdersList ticketId={ticket.id} />
+                        </td>
+                      </tr>
+                    )}
+                    </React.Fragment>
                   );
                 })}
               </tbody>

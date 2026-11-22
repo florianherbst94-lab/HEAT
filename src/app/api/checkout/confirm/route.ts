@@ -15,14 +15,24 @@ const resend = new Resend(process.env.RESEND_API_KEY || 're_123456789');
 
 export async function POST(req: Request) {
   try {
-    const { paymentIntentId } = await req.json();
+    const { paymentIntentId, sessionId } = await req.json();
 
-    if (!paymentIntentId) {
-      return NextResponse.json({ error: 'Missing paymentIntentId' }, { status: 400 });
+    if (!paymentIntentId && !sessionId) {
+      return NextResponse.json({ error: 'Missing paymentIntentId or sessionId' }, { status: 400 });
     }
 
-    // Fetch PaymentIntent from Stripe
-    const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+    let paymentIntent;
+
+    if (sessionId) {
+      const session = await stripe.checkout.sessions.retrieve(sessionId);
+      if (!session.payment_intent) {
+        return NextResponse.json({ error: 'No payment intent on session' }, { status: 400 });
+      }
+      paymentIntent = await stripe.paymentIntents.retrieve(session.payment_intent as string);
+    } else {
+      // Fetch PaymentIntent from Stripe directly
+      paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+    }
 
     if (paymentIntent.status !== 'succeeded') {
       return NextResponse.json({ error: 'Payment not successful' }, { status: 400 });

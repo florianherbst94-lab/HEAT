@@ -43,7 +43,7 @@ export async function POST(req: Request) {
         orderItems.push({
           order_id: order.id,
           ticket_id: ticketId,
-          qr_code: uuidv4(), // Generate a unique QR code string for each ticket
+          qr_code: `HEAT-${uuidv4()}`, // Generate a unique QR code string for each ticket
           status: 'valid'
         });
       }
