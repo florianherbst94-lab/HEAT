@@ -133,48 +133,53 @@ export async function POST(req: Request) {
     
     // 4. Send Email via Resend
     if (process.env.RESEND_API_KEY && process.env.RESEND_API_KEY !== 're_123456789' && process.env.RESEND_API_KEY !== '[SENSITIVE]') {
-      const { data: eventDetails } = await supabaseAdmin
-        .from('events')
-        .select('title, date, location_name, city, image_url')
-        .eq('id', eventId)
-        .single();
+      try {
+        const { data: eventDetails } = await supabaseAdmin
+          .from('events')
+          .select('title, date, location_name, city, image_url')
+          .eq('id', eventId)
+          .single();
+          
+        const eventDateStr = eventDetails?.date ? new Date(eventDetails.date).toLocaleDateString('de-DE') : 'TBA';
         
-      const eventDateStr = eventDetails?.date ? new Date(eventDetails.date).toLocaleDateString('de-DE') : 'TBA';
-      
-      const { generateTicketPDF } = await import('@/lib/pdf/ticketPdf');
-      const attachments = [];
-      
-      for (let i = 0; i < ticketsForEmail.length; i++) {
-        const ticket = ticketsForEmail[i];
-        const pdfBuffer = await generateTicketPDF(
-          eventDetails?.title || 'Heat Event',
-          eventDateStr,
-          buyerName,
-          ticket.category,
-          ticket.ticketId,
-          eventDetails?.location_name || '',
-          eventDetails?.city || '',
-          eventDetails?.image_url || ''
-        );
+        const { generateTicketPDF } = await import('@/lib/pdf/ticketPdf');
+        const attachments = [];
         
-        attachments.push({
-          filename: `HEAT-Ticket-${i + 1}.pdf`,
-          content: pdfBuffer,
+        for (let i = 0; i < ticketsForEmail.length; i++) {
+          const ticket = ticketsForEmail[i];
+          const pdfBuffer = await generateTicketPDF(
+            eventDetails?.title || 'Heat Event',
+            eventDateStr,
+            buyerName,
+            ticket.category,
+            ticket.ticketId,
+            eventDetails?.location_name || '',
+            eventDetails?.city || '',
+            eventDetails?.image_url || ''
+          );
+          
+          attachments.push({
+            filename: `HEAT-Ticket-${i + 1}.pdf`,
+            content: pdfBuffer,
+          });
+        }
+          
+        await resend.emails.send({
+          from: 'Heat Tickets <tickets@heatdresden.de>',
+          to: buyerEmail,
+          subject: `Deine HEAT Tickets für ${eventDetails?.title || 'das kommende Event'}`,
+          attachments: attachments,
+          react: React.createElement(TicketEmail, {
+            buyerName: buyerName.split(' ')[0],
+            eventName: eventDetails?.title || 'Heat Night',
+            eventDate: eventDateStr,
+            tickets: ticketsForEmail
+          })
         });
+      } catch (emailError) {
+        console.error('Failed to send confirmation email:', emailError);
+        // We do not throw the error here to ensure the user still sees the success screen
       }
-        
-      await resend.emails.send({
-        from: 'Heat Tickets <tickets@heatdresden.de>',
-        to: buyerEmail,
-        subject: `Deine HEAT Tickets für ${eventDetails?.title || 'das kommende Event'}`,
-        attachments: attachments,
-        react: React.createElement(TicketEmail, {
-          buyerName: buyerName.split(' ')[0],
-          eventName: eventDetails?.title || 'Heat Night',
-          eventDate: eventDateStr,
-          tickets: ticketsForEmail
-        })
-      });
     }
 
     return NextResponse.json({ success: true, order_id: order.id });
