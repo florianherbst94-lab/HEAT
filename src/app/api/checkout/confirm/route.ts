@@ -95,7 +95,7 @@ export async function POST(req: Request) {
         // Generate Base64 QR code image for email
         const qrCodeDataUrl = await QRCode.toDataURL(qrCodeValue, {
           width: 300,
-          margin: 2,
+          margin: 4,
           color: { dark: '#000000', light: '#ffffff' }
         });
         

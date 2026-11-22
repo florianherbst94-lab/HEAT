@@ -116,7 +116,7 @@ export async function generateTicketPDF(
   // Generate QR Code as PNG Buffer
   const qrCodeDataUrl = await QRCode.toDataURL(ticketId, {
     width: 400,
-    margin: 1,
+    margin: 4,
     color: {
       dark: '#000000',
       light: '#ffffff'

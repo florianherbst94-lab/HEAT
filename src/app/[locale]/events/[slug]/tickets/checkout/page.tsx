@@ -11,7 +11,7 @@ import { loadStripe } from '@stripe/stripe-js';
 import { Elements } from '@stripe/react-stripe-js';
 import StripeCheckoutForm from '@/components/checkout/StripeCheckoutForm';
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || 'pk_test_dummy');
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || 'pk_test_51UbxNEAHy5L7dP93mBqyUeFCX7kxbfZ4TMpDjt8i7crcLDGy7ykBzVo4THspaViCNCi8AjxGw77rH4NEGpEmWvLJ00aNtw6R21');
 
 interface TicketData {
   id: string;
