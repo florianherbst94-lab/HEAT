@@ -69,7 +69,7 @@ export async function POST(req: Request) {
     // Mark as scanned
     const { error: updateError } = await supabaseAdmin
       .from('order_items')
-      .update({ status: 'scanned' })
+      .update({ status: 'checked-in' })
       .eq('id', ticketItem.id);
 
     if (updateError) {
@@ -114,7 +114,7 @@ export async function GET(req: Request) {
       const { count } = await supabaseAdmin
         .from('order_items')
         .select('*', { count: 'exact', head: true })
-        .eq('status', 'scanned')
+        .eq('status', 'checked-in')
         .in('ticket_id', ticketIds);
       scannedCount = count || 0;
     }
