@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cleanQrCode);
     const orQuery = isUuid 
       ? `qr_code.eq.${cleanQrCode},qr_code.eq.HEAT-${cleanQrCode},id.eq.${cleanQrCode}`
-      : `qr_code.eq.${cleanQrCode}`;
+      : `qr_code.eq.${cleanQrCode},qr_code.eq.HEAT-${cleanQrCode}`;
 
     // Find the ticket item. Try matching either qr_code exactly or the order_items.id if they typed it manually
     const { data: ticketItem, error: fetchError } = await supabaseAdmin
