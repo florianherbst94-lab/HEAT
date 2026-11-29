@@ -40,11 +40,22 @@ export async function POST(req: Request) {
       : `qr_code.eq.${cleanQrCode},qr_code.eq.HEAT-${cleanQrCode}`;
 
     // Find the ticket item. Try matching either qr_code exactly or the order_items.id if they typed it manually
-    const { data: ticketItem, error: fetchError } = await supabaseAdmin
+    let { data: ticketItem, error: fetchError } = await supabaseAdmin
       .from('order_items')
-      .select('id, status, ticket_id, order:orders(buyer_name)')
+      .select('id, status, ticket_id, scanned_at, order:orders(buyer_name)')
       .or(orQuery)
       .single();
+
+    // Fallback if scanned_at column does not exist yet
+    if (fetchError && fetchError.code === '42703') {
+      const fallback = await supabaseAdmin
+        .from('order_items')
+        .select('id, status, ticket_id, order:orders(buyer_name)')
+        .or(orQuery)
+        .single();
+      ticketItem = fallback.data as any;
+      fetchError = fallback.error;
+    }
 
     if (fetchError || !ticketItem) {
       console.error('Ticket not found for QR:', cleanQrCode, 'Error:', fetchError);
@@ -52,7 +63,11 @@ export async function POST(req: Request) {
     }
 
     if (ticketItem.status !== 'valid') {
-      return NextResponse.json({ valid: false, message: `Ticket is already ${ticketItem.status}` });
+      return NextResponse.json({ 
+        valid: false, 
+        message: `Ticket is already ${ticketItem.status}`, 
+        scannedAt: ticketItem.scanned_at 
+      });
     }
 
     // Get ticket details (category)
@@ -67,10 +82,22 @@ export async function POST(req: Request) {
     }
 
     // Mark as scanned
-    const { error: updateError } = await supabaseAdmin
+    let updateError;
+    const { error: attempt1 } = await supabaseAdmin
       .from('order_items')
-      .update({ status: 'checked-in' })
+      .update({ status: 'checked-in', scanned_at: new Date().toISOString() })
       .eq('id', ticketItem.id);
+    
+    updateError = attempt1;
+
+    // Fallback if scanned_at column doesn't exist
+    if (updateError && updateError.code === '42703') {
+      const { error: attempt2 } = await supabaseAdmin
+        .from('order_items')
+        .update({ status: 'checked-in' })
+        .eq('id', ticketItem.id);
+      updateError = attempt2;
+    }
 
     if (updateError) {
       throw new Error(`Failed to update ticket status: ${updateError.message}`);

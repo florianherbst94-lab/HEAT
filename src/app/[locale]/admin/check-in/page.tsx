@@ -60,6 +60,56 @@ export default function CheckInPage() {
     }
   };
 
+  const playBeep = () => {
+    try {
+      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(800, ctx.currentTime);
+      gain.gain.setValueAtTime(0.1, ctx.currentTime);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.15);
+    } catch (e) {
+      console.error('Audio error', e);
+    }
+  };
+
+  const playBuzz = () => {
+    try {
+      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(150, ctx.currentTime);
+      gain.gain.setValueAtTime(0.1, ctx.currentTime);
+      osc.start();
+      
+      // Quick double buzz effect
+      gain.gain.setValueAtTime(0, ctx.currentTime + 0.15);
+      gain.gain.setValueAtTime(0.1, ctx.currentTime + 0.2);
+      osc.stop(ctx.currentTime + 0.4);
+    } catch (e) {
+      console.error('Audio error', e);
+    }
+  };
+
+  const formatScannedTime = (isoString: string) => {
+    const d = new Date(isoString);
+    const now = new Date();
+    const diffSec = Math.floor((now.getTime() - d.getTime()) / 1000);
+    const diffMin = Math.floor(diffSec / 60);
+    const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    
+    if (diffSec < 60) return `${timeStr} (${diffSec} seconds ago)`;
+    if (diffMin === 1) return `${timeStr} (1 minute ago)`;
+    return `${timeStr} (${diffMin} minutes ago)`;
+  };
+
   const handleScanSuccess = async (decodedText: string) => {
     if (scanResult !== 'idle' || !selectedEventId) return;
     
@@ -76,18 +126,28 @@ export default function CheckInPage() {
       const data = await res.json();
       
       if (res.ok && data.valid) {
+        playBeep();
         setScanResult('valid');
         setScannedData(`${data.buyerName}`);
         setScannedCategory(data.category);
         fetchStats(); // Update stats
       } else {
+        playBuzz();
         setScanResult('invalid');
-        setScannedData(data.message || 'Invalid Ticket');
+        if (data.scannedAt) {
+          setScannedData(`${data.message}`);
+          setScannedCategory(`Scanned at: ${formatScannedTime(data.scannedAt)}`);
+        } else {
+          setScannedData(data.message || 'Invalid Ticket');
+          setScannedCategory('Code not found, already scanned, or wrong event.');
+        }
       }
     } catch (error) {
+      playBuzz();
       console.error('Check-in error', error);
       setScanResult('invalid');
       setScannedData('Network error verifying ticket');
+      setScannedCategory('');
     }
   };
 
@@ -195,7 +255,7 @@ export default function CheckInPage() {
                       Invalid Ticket
                     </h2>
                     <p className="text-white text-sm mb-1">{scannedData}</p>
-                    <p className="text-red-500/80 text-xs mb-6">Code not found, already scanned, or wrong event.</p>
+                    <p className="text-red-500/80 text-xs mb-6 font-bold">{scannedCategory}</p>
                     
                     <button 
                       onClick={resetScanner}
