@@ -54,7 +54,7 @@ export default function QRScanner({ onScanSuccess, onScanError, paused }: QRScan
     try {
       const state = scannerRef.current.getState();
       if (paused && state === 2 /* SCANNING */) {
-        scannerRef.current.pause(true);
+        scannerRef.current.pause(false);
       } else if (!paused && state === 3 /* PAUSED */) {
         scannerRef.current.resume();
       }
