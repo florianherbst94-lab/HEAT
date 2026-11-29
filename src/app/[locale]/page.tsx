@@ -5,7 +5,6 @@ import HeatExperience from '@/components/home/HeatExperience';
 import GalleryPreview from '@/components/home/GalleryPreview';
 import CommunitySignup from '@/components/home/CommunitySignup';
 import UpcomingEvents from '@/components/home/UpcomingEvents';
-import FitsTeaser from '@/components/home/FitsTeaser';
 
 export default function Home() {
   return (
@@ -13,7 +12,7 @@ export default function Home() {
       <Hero />
       <Marquee />
       <UpcomingEvents />
-      <FitsTeaser />
+      {/* <FitsTeaser /> */}
       <AboutHeat />
       <HeatExperience />
       <GalleryPreview />

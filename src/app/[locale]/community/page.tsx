@@ -272,7 +272,7 @@ export default function CommunityPage() {
                 </div>
               </div>
 
-              {/* Voting Quota Strip */}
+              {/* Voting Quota Strip 
               {campaignQuota && (
                 <div className="mt-8 pt-6 border-t border-heat-chrome-dark/60 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
@@ -295,6 +295,7 @@ export default function CommunityPage() {
                   </Link>
                 </div>
               )}
+              */}
             </div>
 
             {/* Profile Edit Form / Details Section */}
@@ -413,8 +414,8 @@ export default function CommunityPage() {
           /* UNAUTHENTICATED MEMBER SECTION */
           <div className="space-y-16">
             {/* 3 Pillars Section */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-heat-anthracite/40 border border-heat-chrome-dark p-8 rounded-sm hover:border-heat-red/60 transition-all flex flex-col justify-between">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+              {/* <div className="bg-heat-anthracite/40 border border-heat-chrome-dark p-8 rounded-sm hover:border-heat-red/60 transition-all flex flex-col justify-between">
                 <div>
                   <span className="text-heat-red font-display text-4xl font-extrabold block mb-4">01</span>
                   <h3 className="font-display text-xl font-bold uppercase tracking-wider text-white mb-2 flex items-center gap-2">
@@ -431,7 +432,7 @@ export default function CommunityPage() {
                 >
                   DISCOVER FITS <ArrowRight className="w-4 h-4" />
                 </Link>
-              </div>
+              </div> */}
 
               <div className="bg-heat-anthracite/40 border border-heat-chrome-dark p-8 rounded-sm hover:border-heat-red/60 transition-all flex flex-col justify-between">
                 <div>

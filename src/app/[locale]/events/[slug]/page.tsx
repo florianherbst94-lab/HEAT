@@ -89,12 +89,26 @@ export default function EventDetailPage() {
             <p className="text-xl md:text-2xl text-heat-chrome-light font-light mb-8 uppercase">
               {event.date ? new Date(event.date).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) : 'TBA'} | {event.city || 'TBA'} | {event.location_name || 'TBA'}
             </p>
-            <div className="flex flex-col sm:flex-row justify-center gap-4">
-              <Link href={`/events/${slug}/tickets`} className="px-8 py-4 bg-heat-red text-white font-bold uppercase tracking-wider text-sm hover:bg-heat-wine transition-all duration-300">
+            <div className="flex flex-col items-center gap-4 mt-8">
+              <div className="flex flex-row justify-center gap-4 w-full max-w-lg">
+                <button 
+                  onClick={() => document.getElementById('event-details')?.scrollIntoView({ behavior: 'smooth' })}
+                  className="flex-1 px-4 py-3 border border-white text-white font-bold uppercase tracking-wider text-xs md:text-sm hover:bg-white hover:text-heat-black transition-all duration-300"
+                >
+                  Details
+                </button>
+                <Link 
+                  href={`/events/${slug}/guestlist`} 
+                  className="flex-1 px-4 py-3 border border-white text-white font-bold uppercase tracking-wider text-xs md:text-sm hover:bg-white hover:text-heat-black transition-all duration-300 text-center"
+                >
+                  Guestlist
+                </Link>
+              </div>
+              <Link 
+                href={`/events/${slug}/tickets`} 
+                className="w-full max-w-lg px-8 py-5 bg-heat-red text-white font-bold uppercase tracking-widest text-sm md:text-base hover:bg-heat-wine transition-all duration-300 shadow-[0_0_20px_rgba(255,42,42,0.3)] hover:shadow-[0_0_30px_rgba(255,42,42,0.5)]"
+              >
                 Get Tickets
-              </Link>
-              <Link href={`/events/${slug}/guestlist`} className="px-8 py-4 border border-white text-white font-bold uppercase tracking-wider text-sm hover:bg-white hover:text-heat-black transition-all duration-300">
-                Apply for Guestlist
               </Link>
             </div>
           </motion.div>
@@ -102,7 +116,7 @@ export default function EventDetailPage() {
       </section>
 
       {/* Event Details */}
-      <section className="py-24 px-6 container mx-auto max-w-5xl">
+      <section id="event-details" className="py-24 px-6 container mx-auto max-w-5xl">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
           <div className="md:col-span-2 text-heat-chrome-light space-y-6">
             <h2 className="font-display text-3xl text-white uppercase tracking-widest mb-6">About The Event</h2>

@@ -25,7 +25,7 @@ export default function Navigation({ locale }: { locale: string }) {
   const navLinks = [
     { href: '/', label: t('home') },
     { href: '/events', label: t('events') },
-    { href: '/fits', label: t('fits') },
+    // { href: '/fits', label: t('fits') },
     { href: '/community', label: t('community') },
     { href: '/gallery', label: t('gallery') },
   ];
