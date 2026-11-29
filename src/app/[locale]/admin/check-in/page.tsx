@@ -151,6 +151,18 @@ export default function CheckInPage() {
     }
   };
 
+  useEffect(() => {
+    let timeout: NodeJS.Timeout;
+    if (scanResult === 'valid') {
+      timeout = setTimeout(() => {
+        resetScanner();
+      }, 3000);
+    }
+    return () => {
+      if (timeout) clearTimeout(timeout);
+    };
+  }, [scanResult]);
+
   const handleScanError = (error: unknown) => {
     // ignore
   };
