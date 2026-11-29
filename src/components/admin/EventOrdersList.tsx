@@ -98,8 +98,8 @@ export default function EventOrdersList({ eventId }: { eventId: string }) {
               </div>
               <div className="flex gap-2 mt-2 flex-wrap">
                   {order.tickets.map((t, idx) => (
-                      <span key={idx} className={`px-2 py-1 text-[10px] rounded-sm uppercase tracking-wider font-bold ${t.status === 'scanned' ? 'bg-green-500/20 text-green-500' : 'bg-heat-chrome/20 text-heat-chrome-light'}`}>
-                          {t.ticket?.category || 'Ticket'} {t.status === 'scanned' ? '(Scanned)' : ''}
+                      <span key={idx} className={`px-2 py-1 text-[10px] rounded-sm uppercase tracking-wider font-bold ${t.status === 'checked-in' ? 'bg-green-500/20 text-green-500' : 'bg-heat-chrome/20 text-heat-chrome-light'}`}>
+                          {t.ticket?.category || 'Ticket'} {t.status === 'checked-in' ? '(Scanned)' : ''}
                       </span>
                   ))}
               </div>
