@@ -7,6 +7,8 @@ import { Link } from '@/i18n/routing';
 import AdminGuard from '@/components/admin/AdminGuard';
 import { supabase } from '@/lib/supabase';
 
+import { useSearchParams } from 'next/navigation';
+
 interface EventData {
   id: string;
   title: string;
@@ -14,8 +16,11 @@ interface EventData {
 }
 
 export default function CheckInPage() {
+  const searchParams = useSearchParams();
+  const initialEventId = searchParams.get('eventId');
+
   const [events, setEvents] = useState<EventData[]>([]);
-  const [selectedEventId, setSelectedEventId] = useState<string>('');
+  const [selectedEventId, setSelectedEventId] = useState<string>(initialEventId || '');
   
   const [stats, setStats] = useState({ totalSold: 0, scannedCount: 0 });
 
@@ -31,12 +36,12 @@ export default function CheckInPage() {
         .order('date', { ascending: false });
       
       setEvents(data || []);
-      if (data && data.length > 0) {
+      if (data && data.length > 0 && !initialEventId) {
         setSelectedEventId(data[0].id);
       }
     };
     fetchEvents();
-  }, []);
+  }, [initialEventId]);
 
   useEffect(() => {
     if (!selectedEventId) return;

@@ -13,19 +13,28 @@ export async function GET(req: Request) {
 
     const { searchParams } = new URL(req.url);
     const ticketId = searchParams.get('ticket_id');
+    const eventId = searchParams.get('event_id');
 
-    if (!ticketId) {
-      return NextResponse.json({ error: 'Missing ticket_id' }, { status: 400 });
+    if (!ticketId && !eventId) {
+      return NextResponse.json({ error: 'Missing ticket_id or event_id' }, { status: 400 });
     }
 
-    const { data, error } = await supabaseAdmin
+    let query = supabaseAdmin
       .from('order_items')
       .select(`
         *,
-        order:orders(id, buyer_name, buyer_email, created_at, total_amount)
+        order:orders!inner(id, buyer_name, buyer_email, created_at, total_amount, event_id),
+        ticket:tickets(category)
       `)
-      .eq('ticket_id', ticketId)
       .order('created_at', { ascending: false });
+
+    if (ticketId) {
+      query = query.eq('ticket_id', ticketId);
+    } else if (eventId) {
+      query = query.eq('order.event_id', eventId);
+    }
+
+    const { data, error } = await query;
       
     if (error) throw error;
     

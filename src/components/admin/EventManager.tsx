@@ -1,11 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
-import { Calendar, MapPin, Plus, Edit2, Archive, CheckCircle, Trash2 } from 'lucide-react';
+import { Calendar, MapPin, Plus, Edit2, Archive, CheckCircle, Trash2, Ticket, ScanLine } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import EventFormModal from './EventFormModal';
+import EventOrdersList from './EventOrdersList';
+import { Link } from '@/i18n/routing';
 
 interface Event {
   id: string;
@@ -23,6 +25,7 @@ export default function EventManager() {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
+  const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
 
   const fetchEvents = async () => {
     try {
@@ -130,7 +133,8 @@ export default function EventManager() {
               </thead>
               <tbody>
                 {events.map((event) => (
-                  <tr key={event.id} className="border-b border-heat-chrome-dark/50 hover:bg-heat-black/30 transition-colors">
+                  <React.Fragment key={event.id}>
+                  <tr className="border-b border-heat-chrome-dark/50 hover:bg-heat-black/30 transition-colors">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         {getStatusIcon(event.status)}
@@ -154,6 +158,20 @@ export default function EventManager() {
                       </div>
                     </td>
                     <td className="px-6 py-4 text-right">
+                      <Link
+                        href={`/admin/check-in?eventId=${event.id}`}
+                        className="inline-block p-2 text-heat-chrome hover:text-white transition-colors"
+                        title="Door Check-in"
+                      >
+                        <ScanLine className="w-4 h-4" />
+                      </Link>
+                      <button
+                        onClick={() => setExpandedEventId(expandedEventId === event.id ? null : event.id)}
+                        className="p-2 text-heat-chrome hover:text-white transition-colors"
+                        title="View Orders/Tickets"
+                      >
+                        <Ticket className="w-4 h-4" />
+                      </button>
                       <button
                         onClick={() => handleEdit(event)}
                         className="p-2 text-heat-chrome hover:text-white transition-colors"
@@ -170,6 +188,14 @@ export default function EventManager() {
                       </button>
                     </td>
                   </tr>
+                  {expandedEventId === event.id && (
+                    <tr className="bg-heat-black/50 border-b border-heat-chrome-dark/50">
+                      <td colSpan={5} className="px-6 py-4">
+                        <EventOrdersList eventId={event.id} />
+                      </td>
+                    </tr>
+                  )}
+                  </React.Fragment>
                 ))}
               </tbody>
             </table>
