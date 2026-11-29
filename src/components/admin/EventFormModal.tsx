@@ -256,6 +256,19 @@ export default function EventFormModal({ event, onClose }: EventFormModalProps) 
                 placeholder="Event details..."
               />
             </div>
+
+            {/* Lineup / Artists */}
+            <div className="space-y-2 md:col-span-2">
+              <label className="text-xs uppercase tracking-wider text-heat-chrome">Lineup (Artists)</label>
+              <input
+                type="text"
+                name="artists"
+                value={formData.artists}
+                onChange={handleChange}
+                className="w-full bg-heat-black border border-heat-chrome-dark p-3 text-sm focus:outline-none focus:border-heat-chrome transition-colors"
+                placeholder="e.g. DJ Dope, DJane Smith (comma separated or text)"
+              />
+            </div>
             
           </div>
 
