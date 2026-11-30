@@ -24,16 +24,14 @@ export default function GuestlistManager() {
 
   const fetchGuestlist = async () => {
     try {
-      const { data, error } = await supabase
-        .from('guestlists')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const response = await fetch('/api/admin/guestlist');
+      const data = await response.json();
 
-      if (error) {
-        throw error;
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to fetch guestlist');
       }
 
-      setEntries(data || []);
+      setEntries(data.guestlists || []);
     } catch (error: unknown) {
       console.error('Error fetching guestlist:', error);
       toast.error('Failed to load guestlist.');
