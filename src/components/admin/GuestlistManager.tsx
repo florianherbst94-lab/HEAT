@@ -54,14 +54,19 @@ export default function GuestlistManager() {
         current.map(entry => entry.id === id ? { ...entry, status: newStatus } : entry)
       );
 
-      const { error } = await supabase
-        .from('guestlists')
-        .update({ status: newStatus })
-        .eq('id', id);
+      const response = await fetch('/api/admin/guestlist/status', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ id, status: newStatus }),
+      });
 
-      if (error) throw error;
+      if (!response.ok) {
+        throw new Error('Failed to update status');
+      }
       
-      toast.success(`Application ${newStatus}.`);
+      toast.success(`Application ${newStatus}. Email sent.`);
     } catch (error: unknown) {
       console.error(`Error updating status:`, error);
       toast.error('Failed to update status.');

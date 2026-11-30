@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
@@ -11,6 +11,17 @@ export default function GuestlistPage() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [eventTitle, setEventTitle] = useState<string | null>(null);
+  
+  useEffect(() => {
+    async function loadEvent() {
+      const { data } = await supabase.from('events').select('title').eq('id', slug).single();
+      if (data) {
+        setEventTitle(data.title);
+      }
+    }
+    loadEvent();
+  }, [slug]);
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -32,30 +43,16 @@ export default function GuestlistPage() {
     setError(null);
 
     try {
-      // Get or create event
-      let { data: eventData, error: eventError } = await supabase
+      // Verify event exists
+      const { data: eventData, error: eventError } = await supabase
         .from('events')
         .select('id')
-        .eq('slug', slug)
+        .eq('id', slug)
         .single();
 
-      if (eventError && eventError.code === 'PGRST116') {
-        // Event not found, create a placeholder event for now
-        const { data: newEvent, error: createError } = await supabase
-          .from('events')
-          .insert({
-            title: slug.replace(/-/g, ' '),
-            slug: slug,
-            event_date: new Date().toISOString(),
-            location: 'TBA',
-          })
-          .select()
-          .single();
-          
-        if (createError) throw createError;
-        eventData = newEvent;
-      } else if (eventError) {
-        throw eventError;
+      if (eventError) {
+        console.error('Event lookup error:', eventError);
+        throw new Error('Event not found');
       }
 
       // Insert guestlist entry
@@ -109,7 +106,7 @@ export default function GuestlistPage() {
                 Guestlist
               </h1>
               <p className="text-heat-chrome mb-8 text-sm">
-                Apply for the guestlist for: <strong className="text-white uppercase">{slug.replace(/-/g, ' ')}</strong>
+                Apply for the guestlist for: <strong className="text-white uppercase">{eventTitle || slug}</strong>
               </p>
 
               {error && (
