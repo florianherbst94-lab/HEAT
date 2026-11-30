@@ -112,18 +112,26 @@ export default function UpcomingEvents() {
                     </p>
                   </div>
                   
-                  <div className="flex gap-4">
+                  <div className="flex flex-col gap-3">
+                    <div className="flex gap-3">
+                      <Link 
+                        href={`/events/${event.id}`}
+                        className="flex-1 text-center py-2.5 border border-white/50 text-white font-bold uppercase tracking-widest text-[10px] sm:text-xs hover:bg-white hover:text-heat-black transition-colors"
+                      >
+                        Details
+                      </Link>
+                      <Link 
+                        href={`/events/${event.id}/guestlist`}
+                        className="flex-1 text-center py-2.5 border border-white/50 text-white font-bold uppercase tracking-widest text-[10px] sm:text-xs hover:bg-white hover:text-heat-black transition-colors"
+                      >
+                        Guestlist
+                      </Link>
+                    </div>
                     <Link 
-                      href={`/events/${event.id}`}
-                      className="flex-1 text-center py-3 border border-heat-chrome text-white font-bold uppercase tracking-widest text-xs hover:bg-white hover:text-heat-black transition-colors"
+                      href={`/events/${event.id}/tickets`}
+                      className="w-full text-center py-3 bg-heat-red text-white font-bold uppercase tracking-widest text-xs hover:bg-heat-wine shadow-[0_0_15px_rgba(255,42,42,0.3)] hover:shadow-[0_0_20px_rgba(255,42,42,0.5)] transition-all"
                     >
-                      Details
-                    </Link>
-                    <Link 
-                      href={`/events/${event.id}/guestlist`}
-                      className="flex-1 text-center py-3 bg-heat-red text-white font-bold uppercase tracking-widest text-xs hover:bg-heat-wine shadow-[0_0_15px_rgba(255,42,42,0.3)] hover:shadow-[0_0_20px_rgba(255,42,42,0.5)] transition-all"
-                    >
-                      Guestlist
+                      Get Tickets
                     </Link>
                   </div>
                 </div>
