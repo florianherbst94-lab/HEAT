@@ -60,14 +60,16 @@ export default function GuestlistManager() {
         body: JSON.stringify({ id, status: newStatus }),
       });
 
+      const responseData = await response.json();
+
       if (!response.ok) {
-        throw new Error('Failed to update status');
+        throw new Error(responseData.error || 'Failed to update status');
       }
       
       toast.success(`Application ${newStatus}. Email sent.`);
-    } catch (error: unknown) {
+    } catch (error: any) {
       console.error(`Error updating status:`, error);
-      toast.error('Failed to update status.');
+      toast.error(error.message || 'Failed to update status.');
       // Revert on error
       fetchGuestlist();
     }

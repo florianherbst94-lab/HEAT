@@ -61,7 +61,7 @@ export const GuestlistApprovedEmail = ({
             </Text>
             
             <Text className="text-heatChrome text-base leading-relaxed text-center mb-6">
-              dein Platz auf der Gästeliste für <strong>{eventName}</strong> ist hiermit offiziell bestätigt. Wir freuen uns auf dich!
+              du stehst auf der HEAT Gästeliste für <strong>{eventName}</strong>! Das bedeutet, du erhältst an der Kasse den Friendslist-Preis von 10€ statt 15€. Wir freuen uns auf dich!
             </Text>
 
             <Section className="text-center mt-12 border-t border-heatChromeDark pt-8">
