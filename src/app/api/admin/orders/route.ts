@@ -82,9 +82,16 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: 'Missing Order ID' }, { status: 400 });
     }
 
-    // Since we have foreign key constraints from order_tickets to orders
-    // The safest way is to delete the order and let cascading handle the tickets
-    // Or if cascade is not enabled, we delete order_tickets first
+    // First fetch the order items to know how many tickets to decrement
+    const { data: orderItemsToRefund, error: fetchItemsError } = await supabaseAdmin
+      .from('order_items')
+      .select('ticket_id')
+      .eq('order_id', id);
+
+    if (fetchItemsError) {
+      console.error('Error fetching order items before delete:', fetchItemsError);
+      return NextResponse.json({ error: 'Failed to read order items' }, { status: 500 });
+    }
 
     // 1. Delete order tickets first to prevent constraint violations
     const { error: ticketError } = await supabaseAdmin
@@ -104,6 +111,33 @@ export async function DELETE(req: Request) {
       .eq('id', id);
       
     if (orderError) throw orderError;
+
+    // 3. Decrement the quantity_sold on tickets table
+    if (orderItemsToRefund && orderItemsToRefund.length > 0) {
+      const ticketCounts: Record<string, number> = {};
+      orderItemsToRefund.forEach(item => {
+        ticketCounts[item.ticket_id] = (ticketCounts[item.ticket_id] || 0) + 1;
+      });
+
+      for (const [ticketId, quantity] of Object.entries(ticketCounts)) {
+        // We do a simple atomic-like update by fetching first
+        // A better approach would be RPC, but this works for admin refunds
+        const { data: ticket } = await supabaseAdmin
+          .from('tickets')
+          .select('quantity_sold')
+          .eq('id', ticketId)
+          .single();
+          
+        if (ticket) {
+          const newQty = Math.max(0, ticket.quantity_sold - quantity);
+          await supabaseAdmin
+            .from('tickets')
+            .update({ quantity_sold: newQty })
+            .eq('id', ticketId);
+        }
+      }
+    }
+
     return NextResponse.json({ success: true });
     
   } catch (error: any) {
