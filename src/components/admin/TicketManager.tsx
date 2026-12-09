@@ -25,9 +25,14 @@ interface EventData {
   date: string | null;
 }
 
-export default function TicketManager() {
+interface TicketManagerProps {
+  preselectedEventId?: string;
+  isEmbedded?: boolean;
+}
+
+export default function TicketManager({ preselectedEventId, isEmbedded = false }: TicketManagerProps = {}) {
   const [events, setEvents] = useState<EventData[]>([]);
-  const [selectedEventId, setSelectedEventId] = useState<string>('');
+  const [selectedEventId, setSelectedEventId] = useState<string>(preselectedEventId || '');
   const [tickets, setTickets] = useState<TicketData[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -35,6 +40,8 @@ export default function TicketManager() {
   const [expandedTicketId, setExpandedTicketId] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isEmbedded) return; // Don't need to fetch all events if embedded
+    
     const fetchEvents = async () => {
       const { data, error } = await supabase
         .from('events')
@@ -47,14 +54,14 @@ export default function TicketManager() {
       }
       
       setEvents(data || []);
-      if (data && data.length > 0) {
+      if (data && data.length > 0 && !preselectedEventId) {
         setSelectedEventId(data[0].id);
       }
     };
     
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchEvents();
-  }, []);
+  }, [isEmbedded, preselectedEventId]);
 
   useEffect(() => {
     if (!selectedEventId) return;
@@ -153,23 +160,38 @@ export default function TicketManager() {
     <div className="space-y-8 p-6">
       
       {/* Header and Event Selector */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <h2 className="text-xl font-bold tracking-widest uppercase">Ticket Management</h2>
-        
-        <div className="flex items-center gap-4 w-full md:w-auto">
-          <select 
-            value={selectedEventId} 
-            onChange={(e) => setSelectedEventId(e.target.value)}
-            className="bg-heat-black border border-heat-chrome-dark p-2 text-white outline-none flex-1 md:w-64"
-          >
-            <option value="" disabled>Select an Event</option>
-            {events.map(e => (
-              <option key={e.id} value={e.id}>
-                {e.title} {e.date ? `(${new Date(e.date).toLocaleDateString()})` : ''}
-              </option>
-            ))}
-          </select>
+      {!isEmbedded && (
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <h2 className="text-xl font-bold tracking-widest uppercase">Ticket Management</h2>
+          
+          <div className="flex items-center gap-4 w-full md:w-auto">
+            <select 
+              value={selectedEventId} 
+              onChange={(e) => setSelectedEventId(e.target.value)}
+              className="bg-heat-black border border-heat-chrome-dark p-2 text-white outline-none flex-1 md:w-64"
+            >
+              <option value="" disabled>Select an Event</option>
+              {events.map(e => (
+                <option key={e.id} value={e.id}>
+                  {e.title} {e.date ? `(${new Date(e.date).toLocaleDateString()})` : ''}
+                </option>
+              ))}
+            </select>
 
+            <button
+              onClick={handleAddNew}
+              disabled={!selectedEventId}
+              className="flex items-center justify-center gap-2 px-4 py-2 bg-heat-red hover:bg-heat-wine text-white rounded-sm text-sm font-bold uppercase tracking-wider transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4" />
+              Add Ticket
+            </button>
+          </div>
+        </div>
+      )}
+
+      {isEmbedded && (
+        <div className="flex justify-end">
           <button
             onClick={handleAddNew}
             disabled={!selectedEventId}
@@ -179,7 +201,7 @@ export default function TicketManager() {
             Add Ticket
           </button>
         </div>
-      </div>
+      )}
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

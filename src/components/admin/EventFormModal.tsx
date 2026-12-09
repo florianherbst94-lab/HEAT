@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { X, Upload, Loader2 } from 'lucide-react';
+import { X, Upload, Loader2, Info, Ticket } from 'lucide-react';
 import { toast } from 'sonner';
+import TicketManager from './TicketManager';
 
 interface EventFormModalProps {
   event: Record<string, unknown> | null;
@@ -14,6 +15,7 @@ export default function EventFormModal({ event, onClose }: EventFormModalProps) 
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [imageUrl, setImageUrl] = useState<string>((event?.image_url as string) || '');
+  const [activeTab, setActiveTab] = useState<'info' | 'tickets'>('info');
 
   const [formData, setFormData] = useState({
     title: (event?.title as string) || '',
@@ -107,16 +109,43 @@ export default function EventFormModal({ event, onClose }: EventFormModalProps) 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
       <div className="bg-heat-anthracite border border-heat-chrome-dark w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-sm flex flex-col">
-        <div className="sticky top-0 bg-heat-anthracite z-10 border-b border-heat-chrome-dark p-6 flex justify-between items-center">
-          <h2 className="text-xl font-bold tracking-widest uppercase">
-            {event ? 'Edit Event' : 'Create New Event'}
-          </h2>
-          <button onClick={() => onClose(false)} className="text-heat-chrome hover:text-white transition-colors">
+        <div className="sticky top-0 bg-heat-anthracite z-10 border-b border-heat-chrome-dark p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center justify-between sm:justify-start w-full sm:w-auto">
+            <h2 className="text-xl font-bold tracking-widest uppercase">
+              {event ? 'Edit Event' : 'Create New Event'}
+            </h2>
+            <button onClick={() => onClose(false)} className="text-heat-chrome hover:text-white transition-colors sm:hidden">
+              <X className="w-6 h-6" />
+            </button>
+          </div>
+
+          {event && (
+            <div className="flex bg-heat-black border border-heat-chrome-dark p-1">
+              <button
+                onClick={() => setActiveTab('info')}
+                className={`flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${activeTab === 'info' ? 'bg-heat-chrome-dark text-white' : 'text-heat-chrome hover:text-white'}`}
+              >
+                <Info className="w-4 h-4" />
+                Event Info
+              </button>
+              <button
+                onClick={() => setActiveTab('tickets')}
+                className={`flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors ${activeTab === 'tickets' ? 'bg-heat-chrome-dark text-white' : 'text-heat-chrome hover:text-white'}`}
+              >
+                <Ticket className="w-4 h-4" />
+                Tickets
+              </button>
+            </div>
+          )}
+
+          <button onClick={() => onClose(false)} className="text-heat-chrome hover:text-white transition-colors hidden sm:block">
             <X className="w-6 h-6" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+        <div className="flex-1 overflow-y-auto">
+          {activeTab === 'info' ? (
+            <form onSubmit={handleSubmit} className="p-6 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             {/* Title */}
@@ -290,6 +319,12 @@ export default function EventFormModal({ event, onClose }: EventFormModalProps) 
             </button>
           </div>
         </form>
+          ) : (
+            <div className="p-6">
+              <TicketManager preselectedEventId={event?.id as string} isEmbedded={true} />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
