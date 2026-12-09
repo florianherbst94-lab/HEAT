@@ -19,15 +19,23 @@ export default function TicketFormModal({ ticket, eventId, onClose }: TicketForm
     price: (ticket?.price as number) || 0,
     presale_fee_fixed: (ticket?.presale_fee_fixed as number) || 0,
     presale_fee_percent: (ticket?.presale_fee_percent as number) || 0,
-    quantity_total: (ticket?.quantity_total as number) || 100,
+    quantity_available: ((ticket?.quantity_total as number) || 100) - ((ticket?.quantity_sold as number) || 0),
+    show_stock_in_frontend: (ticket?.show_stock_in_frontend as boolean) || false,
     sale_start: (ticket?.sale_start as string) ? new Date(ticket?.sale_start as string).toISOString().slice(0, 16) : '',
     sale_end: (ticket?.sale_end as string) ? new Date(ticket?.sale_end as string).toISOString().slice(0, 16) : '',
     status: (ticket?.status as string) || 'active',
   });
 
+  const quantitySold = (ticket?.quantity_sold as number) || 0;
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    const { name, value, type } = e.target;
+    if (type === 'checkbox') {
+      const checked = (e.target as HTMLInputElement).checked;
+      setFormData(prev => ({ ...prev, [name]: checked }));
+    } else {
+      setFormData(prev => ({ ...prev, [name]: value }));
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -44,7 +52,8 @@ export default function TicketFormModal({ ticket, eventId, onClose }: TicketForm
         price: parseFloat(formData.price.toString()),
         presale_fee_fixed: parseFloat(formData.presale_fee_fixed.toString()),
         presale_fee_percent: parseFloat(formData.presale_fee_percent.toString()),
-        quantity_total: parseInt(formData.quantity_total.toString(), 10),
+        quantity_total: quantitySold + parseInt(formData.quantity_available.toString(), 10),
+        show_stock_in_frontend: formData.show_stock_in_frontend,
         sale_start: formData.sale_start ? new Date(formData.sale_start).toISOString() : null,
         sale_end: formData.sale_end ? new Date(formData.sale_end).toISOString() : null,
         status: formData.status,
@@ -171,17 +180,36 @@ export default function TicketFormModal({ ticket, eventId, onClose }: TicketForm
             </div>
           </div>
 
-          <div className="space-y-2">
-            <label className="text-xs uppercase tracking-wider text-heat-chrome font-bold">Total Quantity Available</label>
-            <input 
-              type="number" 
-              name="quantity_total"
-              min="1"
-              required
-              value={formData.quantity_total}
-              onChange={handleChange}
-              className="w-full bg-heat-black border border-heat-chrome-dark p-3 text-white focus:border-heat-chrome outline-none transition-colors"
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label className="text-xs uppercase tracking-wider text-heat-chrome font-bold">Remaining Tickets (Available)</label>
+              <input 
+                type="number" 
+                name="quantity_available"
+                min="0"
+                required
+                value={formData.quantity_available}
+                onChange={handleChange}
+                className="w-full bg-heat-black border border-heat-chrome-dark p-3 text-white focus:border-heat-chrome outline-none transition-colors"
+              />
+              <p className="text-[10px] text-heat-chrome">
+                {ticket ? `Total sold: ${quantitySold}. Changing this will update total capacity.` : 'How many tickets can be sold?'}
+              </p>
+            </div>
+            
+            <div className="flex items-center space-x-3 pt-6">
+              <input 
+                type="checkbox"
+                id="show_stock_in_frontend"
+                name="show_stock_in_frontend"
+                checked={formData.show_stock_in_frontend}
+                onChange={handleChange}
+                className="w-5 h-5 accent-heat-red bg-heat-black border-heat-chrome-dark"
+              />
+              <label htmlFor="show_stock_in_frontend" className="text-xs uppercase tracking-wider text-heat-chrome font-bold cursor-pointer">
+                Show available stock to customers
+              </label>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

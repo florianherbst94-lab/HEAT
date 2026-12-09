@@ -17,6 +17,7 @@ interface TicketOption {
   presale_fee_fixed: number;
   presale_fee_percent: number;
   status: string;
+  show_stock_in_frontend?: boolean;
 }
 
 export default function TicketShopPage() {
@@ -151,7 +152,7 @@ export default function TicketShopPage() {
                           +
                         </button>
                       </div>
-                      {!isSoldOut && available <= 20 && (
+                      {!isSoldOut && ticket.show_stock_in_frontend && (
                         <span className="text-heat-red text-xs font-bold uppercase tracking-widest animate-pulse">
                           Only {available} left!
                         </span>
