@@ -152,7 +152,11 @@ export default function TicketManager({ preselectedEventId, isEmbedded = false }
   };
 
   // Quick stats
-  const totalRevenue = tickets.reduce((sum, t) => sum + (t.price * t.quantity_sold), 0);
+  const totalRevenue = tickets.reduce((sum, t) => {
+    const fee = t.presale_fee_fixed + (t.price * (t.presale_fee_percent / 100));
+    const priceWithFee = t.price + fee;
+    return sum + (priceWithFee * t.quantity_sold);
+  }, 0);
   const totalSold = tickets.reduce((sum, t) => sum + t.quantity_sold, 0);
   const totalCapacity = tickets.reduce((sum, t) => sum + t.quantity_total, 0);
 
