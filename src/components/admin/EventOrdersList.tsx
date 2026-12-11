@@ -103,6 +103,12 @@ export default function EventOrdersList({ eventId }: { eventId: string }) {
                       </span>
                   ))}
               </div>
+              <div className="mt-3">
+                  <a href={`/tickets/success?order_id=${order.id}`} target="_blank" rel="noreferrer" className="text-[10px] uppercase tracking-widest font-bold text-heat-chrome hover:text-white border-b border-heat-chrome hover:border-white transition-all pb-0.5 inline-flex items-center gap-1">
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                      View / Download Tickets
+                  </a>
+              </div>
             </div>
             <button
               onClick={() => handleRefund(order.id)}
